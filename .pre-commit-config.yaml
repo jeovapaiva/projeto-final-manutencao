@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: pylint
+        name: Analise estatica com Pylint
+        entry: python -m pylint config users users/api/serializers.py users/api/views.py manage.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true

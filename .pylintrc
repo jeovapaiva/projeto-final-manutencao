@@ -1,0 +1,15 @@
+[MAIN]
+load-plugins=pylint_django
+django-settings-module=config.settings
+ignore=venv,migrations,__pycache__
+
+[FORMAT]
+max-line-length=100
+
+[REPORTS]
+reports=no
+score=yes
+
+[MESSAGES CONTROL]
+enable=all
+disable=locally-disabled,suppressed-message
