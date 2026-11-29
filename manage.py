@@ -20,8 +20,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-def demonstrar_falha():
-    """Demonstra uma falha intencional na analise estatica."""
-    variavel_nao_utilizada = 10
