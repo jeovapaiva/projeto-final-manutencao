@@ -5,7 +5,6 @@ on:
     workflows: ["CI"]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
 
 concurrency:
   group: deploy
@@ -18,17 +17,21 @@ jobs:
   deploy:
     name: Implantacao
     if: >
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
-    runs-on: self-hosted
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: [self-hosted, Linux, X64, django-cd]
+
     steps:
       - name: Obter codigo aprovado pela CI
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Executar deploy
         run: bash scripts/deploy.sh
         env:
           APP_PORT: "8000"
-          HEALTH_PATH: "/schema/"
+          HEALTH_PATH: "/api/health/"
