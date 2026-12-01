@@ -1,6 +1,11 @@
 [run]
+relative_files = True
+source =
+    .
 omit =
     */migrations/*
     */tests.py
     */asgi.py
     */wsgi.py
+    */venv/*
+    */.venv/*

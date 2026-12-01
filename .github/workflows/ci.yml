@@ -45,6 +45,15 @@ jobs:
 
       - name: Executar testes automatizados com cobertura
         run: python -m pytest -v
+      
+      - name: Executar analise do SonarQube Cloud
+        if: github.ref == 'refs/heads/main'
+        uses: SonarSource/sonarqube-scan-action@v6
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
 
       - name: Armazenar relatorio de cobertura
         if: always()
