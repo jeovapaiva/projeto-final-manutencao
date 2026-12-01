@@ -22,7 +22,7 @@ jobs:
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository
 
-    runs-on: self-hosted
+    runs-on: [self-hosted, Linux, X64, django-cd]
 
     steps:
       - name: Obter codigo aprovado pela CI
@@ -34,4 +34,4 @@ jobs:
         run: bash scripts/deploy.sh
         env:
           APP_PORT: "8000"
-          HEALTH_PATH: "/schema/"
+          HEALTH_PATH: "/api/health/"
