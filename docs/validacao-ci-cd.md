@@ -56,6 +56,7 @@ uma nova implantacao bem-sucedida.
 ## Cenario 4 - Bloqueio por falha no pytest
 
 Commit de falha: 6a55a41.
+Execucao: CI #46.
 
 O codigo esperado de resposta HTTP foi alterado
 intencionalmente de 200 para 500 em um teste.
