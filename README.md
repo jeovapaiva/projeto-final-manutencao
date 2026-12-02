@@ -40,13 +40,15 @@ A aplicação utiliza como base o projeto django-quickproject, desenvolvido pelo
 projeto-final-manutencao/
 ├── .github/
 │   └── workflows/
-│       ├── ci.yml
-│       └── cd.yml
+│       └── ci.yml
 ├── config/
 ├── users/
 ├── scripts/
 │   ├── preparar-ambiente.sh
 │   └── deploy.sh
+├── deploy/
+│   ├── README.md
+│   └── projeto-final-django.service
 ├── .coveragerc
 ├── .gitignore
 ├── .pre-commit-config.yaml
@@ -198,7 +200,7 @@ Painel de análise:
 
 https://sonarcloud.io/summary/overall?id=jeovapaiva_projeto-final-manutencao
 
-A análise é integrada ao pipeline de CI.
+A análise é integrada ao pipeline de CI e executada na branch main.
 
 O Quality Gate é utilizado como uma das condições de aprovação da integração contínua. Uma reprovação na análise obrigatória impede a implantação automática.
 
@@ -220,16 +222,14 @@ O pipeline realiza as seguintes atividades:
 4. Execução do pre-commit e Pylint.
 5. Execução dos testes automatizados.
 6. Geração e armazenamento do relatório de cobertura.
-7. Análise do SonarQube Cloud.
+7. Análise do SonarQube Cloud na branch main.
 8. Verificação do Quality Gate.
 
 Caso uma etapa obrigatória apresente falha, o CI não será aprovado e a implantação automática não será executada.
 
 ## 11. Implantação contínua (CD)
 
-O workflow de implantação contínua está localizado em:
-
-.github/workflows/cd.yml
+A implantação contínua utiliza o job deploy do workflow .github/workflows/ci.yml, integrado ao job ci por meio de needs: ci.
 
 A implantação ocorre automaticamente após a conclusão bem-sucedida do CI, referente a um push na branch main do próprio repositório.
 
@@ -247,7 +247,7 @@ flowchart TD
     F -->|Nao| G[Implantacao bloqueada]
     F -->|Sim| H[Self-hosted runner]
     H --> I[Script de deploy]
-    I --> J[Gunicorn]
+    I --> J[Systemd e Gunicorn]
     J --> K[Health check]
     K --> L{Aplicacao disponivel?}
     L -->|Sim| M[Implantacao concluida]
@@ -368,9 +368,9 @@ Suas principais responsabilidades são:
 5. Carregar as variáveis de ambiente.
 6. Executar as verificações do Django.
 7. Aplicar as migrações.
-8. Encerrar a versão anterior da aplicação.
-9. Iniciar a nova versão utilizando Gunicorn.
-10. Verificar a disponibilidade do endpoint de health check.
+8. Reiniciar o serviço da aplicação por meio do systemd.
+9. Verificar a disponibilidade do endpoint de health check.
+10. Registrar o commit implantado no arquivo .deploy-version.
 
 ## 15. Validação do pipeline
 
@@ -387,6 +387,22 @@ As execuções podem ser acompanhadas na página:
 
 https://github.com/jeovapaiva/projeto-final-manutencao/actions
 
+### 15.1. Resultados confirmados
+
+| Verificação | Resultado |
+|-------------|-----------|
+| Testes automatizados | 7 aprovados |
+| Cobertura local | 86% |
+| Quality Gate | Aprovado na execução analisada |
+| Pipeline CI/CD #37 | Implantação aprovada |
+| Pipeline CI/CD #39 | Reimplantação aprovada |
+| Commit da reimplantação | 9c0091b |
+| Serviço systemd | Ativo após a implantação |
+| Endpoint /api/health/ | HTTP 200 |
+| Endpoint /users/ | HTTP 200 |
+
+A reimplantação automática foi comprovada pela inclusão do campo application na resposta do endpoint de saúde, sem reinicialização manual do serviço.
+
 ## 16. Segurança
 
 As seguintes medidas são utilizadas no projeto:
@@ -394,7 +410,8 @@ As seguintes medidas são utilizadas no projeto:
 - Armazenamento de credenciais em variáveis de ambiente.
 - Utilização do GitHub Secrets para o SonarQube Cloud.
 - Exclusão do banco de dados do controle de versão.
-- Execução do runner com usuário sem privilégios administrativos.
+- Execução do runner com usuário dedicado, sem privilégios administrativos gerais.
+- Permissão sudo restrita ao reinício do serviço da aplicação.
 - Restrição da implantação à branch main.
 - Implantação condicionada à aprovação do CI.
 - Utilização de DEBUG=False no ambiente remoto.
@@ -424,6 +441,8 @@ https://github.com/lisa-ufersa/django-quickproject
 
 A licença original está preservada no arquivo LICENSE.
 
-## Implantacao permanente
+## 19. Implantação permanente
 
-Consulte [a configuracao do systemd](deploy/README.md).
+A aplicação é mantida em execução pelo systemd, independentemente do encerramento dos jobs do GitHub Actions.
+
+Consulte [a configuração do systemd](deploy/README.md).
