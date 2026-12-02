@@ -423,3 +423,7 @@ Projeto utilizado como base:
 https://github.com/lisa-ufersa/django-quickproject
 
 A licença original está preservada no arquivo LICENSE.
+
+## Implantacao permanente
+
+Consulte [a configuracao do systemd](deploy/README.md).
