@@ -21,4 +21,7 @@ class HealthCheckTestCase(TestCase):
         """Verifica o corpo da resposta do health check."""
         response = self.client.get("/api/health/")
 
-        self.assertEqual(response.json(), {"status": "ok"})
+        self.assertEqual(
+            response.json(),
+            {"status": "ok", "application": "projeto-final-manutencao"},
+        )
