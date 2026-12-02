@@ -446,3 +446,7 @@ A licença original está preservada no arquivo LICENSE.
 A aplicação é mantida em execução pelo systemd, independentemente do encerramento dos jobs do GitHub Actions.
 
 Consulte [a configuração do systemd](deploy/README.md).
+
+## Validacao final do CI/CD
+
+Consulte a [documentacao dos cenarios de validacao](docs/validacao-ci-cd.md).
