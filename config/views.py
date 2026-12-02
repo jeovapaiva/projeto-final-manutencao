@@ -14,4 +14,4 @@ from rest_framework.response import Response
 @permission_classes([AllowAny])
 def health(_request):
     """Retorna o estado da aplicação."""
-    return Response({"status": "ok"})
+    return Response({"status": "ok", "application": "projeto-final-manutencao"})
