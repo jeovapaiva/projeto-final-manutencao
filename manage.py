@@ -20,5 +20,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-import modulo_inexistente_validacao
