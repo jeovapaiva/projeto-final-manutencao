@@ -62,3 +62,23 @@ jobs:
           name: coverage-xml
           path: coverage.xml
           if-no-files-found: ignore
+
+  deploy:
+    name: Implantacao
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, django-cd]
+
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+
+    steps:
+      - name: Obter codigo aprovado pela CI
+        uses: actions/checkout@v6
+
+      - name: Executar deploy
+        run: bash scripts/deploy.sh
+        env:
+          APP_PORT: "8000"
+          HEALTH_PATH: "/api/health/"
