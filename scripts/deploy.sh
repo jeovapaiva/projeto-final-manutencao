@@ -5,7 +5,6 @@ APP_DIR="${APP_DIR:-$HOME/aplicacao}"
 ENV_FILE="${ENV_FILE:-$HOME/.env-aplicacao}"
 APP_PORT="${APP_PORT:-8000}"
 HEALTH_PATH="${HEALTH_PATH:-/api/health/}"
-WSGI_MODULE="${WSGI_MODULE:-config.wsgi:application}"
 SRC_DIR="$(pwd)"
 DEPLOY_SHA="$(git rev-parse HEAD)"
 
@@ -50,43 +49,13 @@ source "$ENV_FILE"
 python manage.py check
 python manage.py migrate --noinput
 
-echo ">> Parando versao anterior"
-
-if [ -f app.pid ]; then
-    PID="$(cat app.pid)"
-
-    if kill -0 "$PID" 2>/dev/null; then
-        kill "$PID"
-
-        for _ in $(seq 1 30); do
-            kill -0 "$PID" 2>/dev/null || break
-            sleep 1
-        done
-
-        if kill -0 "$PID" 2>/dev/null; then
-            echo "ERRO: versao anterior continua em execucao."
-            exit 1
-        fi
-    fi
-
-    rm -f app.pid
-fi
-
-echo ">> Iniciando aplicacao"
-
-gunicorn "$WSGI_MODULE" \
-    --bind 127.0.0.1:"$APP_PORT" \
-    --workers 2 \
-    --daemon \
-    --pid app.pid \
-    --access-logfile app-access.log \
-    --error-logfile app-error.log
+echo ">> Reiniciando aplicacao via systemd"
+sudo -n /usr/bin/systemctl restart projeto-final-django.service
 
 echo ">> Verificando disponibilidade"
 
 for i in $(seq 1 15); do
-    if [ -f app.pid ] &&
-       kill -0 "$(cat app.pid)" 2>/dev/null &&
+    if systemctl is-active --quiet projeto-final-django.service &&
        curl -fsS --max-time 5 -o /dev/null \
        "http://127.0.0.1:${APP_PORT}${HEALTH_PATH}"; then
 
@@ -101,5 +70,5 @@ for i in $(seq 1 15); do
 done
 
 echo "FALHA na verificacao da aplicacao."
-tail -n 30 app-error.log || true
+systemctl status projeto-final-django.service --no-pager || true
 exit 1

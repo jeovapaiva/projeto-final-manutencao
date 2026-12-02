@@ -1,0 +1,15 @@
+[Unit]
+Description=Projeto Final de Manutencao de Software - Django
+After=network.target
+
+[Service]
+Type=simple
+User=implantacao
+Group=implantacao
+WorkingDirectory=/home/implantacao/aplicacao
+ExecStart=/bin/bash -c 'source /home/implantacao/.env-aplicacao && exec /home/implantacao/aplicacao/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 2'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
