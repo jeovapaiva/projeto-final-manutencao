@@ -13,4 +13,4 @@ class UserProfileExampleViewSet(ModelViewSet):  # pylint: disable=too-many-ances
     serializer_class = UserProfileExampleSerializer
     permission_classes = [AllowAny]
     queryset = UserProfileExample.objects.all()
-    http_method_names = ['get']
+    http_method_names = ['get', 'put']
